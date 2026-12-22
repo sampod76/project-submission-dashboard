@@ -1,4 +1,5 @@
 import AuditDetail from "@/components/mentor/audit-detail";
-export default function Page({ params }: { params: { id: string } }) {
-  return <AuditDetail key={params.id} id={params.id} workspace="admin" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <AuditDetail key={id} id={id} workspace="admin" />;
 }

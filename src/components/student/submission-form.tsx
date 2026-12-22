@@ -86,7 +86,7 @@ export default function SubmissionForm({
         <form
           noValidate
           aria-label={submission ? "Edit project" : "Submit project"}
-          onSubmit={form.handleSubmit(submit)}
+          onSubmit={(event) => void form.handleSubmit(submit)(event)}
         >
           <fieldset disabled={busy} className="min-w-0">
             <Field label="Project name" error={errors.projectName?.message}>

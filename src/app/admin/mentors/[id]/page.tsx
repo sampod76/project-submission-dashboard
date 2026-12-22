@@ -1,4 +1,5 @@
 import StudentAccount from "@/components/mentor/student-account";
-export default function Page({ params }: { params: { id: string } }) {
-  return <StudentAccount key={params.id} id={params.id} workspace="admin" targetRole="MENTOR" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <StudentAccount key={id} id={id} workspace="admin" targetRole="MENTOR" />;
 }

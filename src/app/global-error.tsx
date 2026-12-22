@@ -65,6 +65,8 @@ export default function GlobalError({ reset }: RouteErrorProps) {
               >
                 Try again
               </button>
+              {/* A full reload must recover even when the root router/provider failed. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a href="/" style={{ ...actionStyle, color: "#007bff", background: "white" }}>
                 Home
               </a>

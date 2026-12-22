@@ -1,15 +1,21 @@
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants.js";
 
 const nextConfig = {
-  eslint: { ignoreDuringBuilds: false },
   typescript: { ignoreBuildErrors: false },
   productionBrowserSourceMaps: false,
+  experimental: {
+    agentUpgrade: "security",
+  },
 
   output: process.platform === "win32" ? undefined : "standalone",
 
   images: {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    localPatterns: [
+      { pathname: "/**", search: "" },
+      { pathname: "/auth-banner.webp", search: "?v=d06e9ce06cf5" },
+    ],
     remotePatterns: [{ protocol: "https", hostname: "**" }],
     path: "/_next/image",
     loader: "default",
@@ -30,10 +36,8 @@ const nextConfig = {
   },
 };
 
-export default (phase) => {
-  // Next.js 14 also loads the production-build phase for `next lint`.
-  // Linting must remain usable before a backend origin is confirmed.
-  if (phase === PHASE_PRODUCTION_BUILD && process.argv[2] !== "lint") {
+const configureNext = (phase) => {
+  if (phase === PHASE_PRODUCTION_BUILD) {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL?.trim();
     if (!baseUrl) {
       throw new Error("NEXT_PUBLIC_BASE_URL must be configured before building");
@@ -58,3 +62,5 @@ export default (phase) => {
     distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
   };
 };
+
+export default configureNext;

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { use, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
@@ -32,9 +32,10 @@ import { apiErrorMessage, apiStatus } from "@/utils/api-error";
 import { canEditSubmission, formatDate } from "@/lib/student-submissions";
 import { useRequestCooldown } from "@/hooks/use-request-cooldown";
 
-export default function SubmissionDetailsPage({ params }: { params: { id: string } }) {
-  const validId = z.string().uuid().safeParse(params.id).success;
-  const query = useGetSubmissionByIdQuery(params.id, {
+export default function SubmissionDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const validId = z.string().uuid().safeParse(id).success;
+  const query = useGetSubmissionByIdQuery(id, {
     skip: !validId,
     refetchOnMountOrArgChange: true,
   });
@@ -53,7 +54,7 @@ export default function SubmissionDetailsPage({ params }: { params: { id: string
     pending.current = true;
     setActionError("");
     try {
-      await remove(params.id).unwrap();
+      await remove(id).unwrap();
       toast.success("Project deleted");
       router.replace("/student/submissions");
     } catch (error) {

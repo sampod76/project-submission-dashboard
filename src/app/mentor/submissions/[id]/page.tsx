@@ -1,4 +1,5 @@
 import SubmissionDetail from "@/components/mentor/submission-detail";
-export default function SubmissionPage({ params }: { params: { id: string } }) {
-  return <SubmissionDetail key={params.id} id={params.id} />;
+export default async function SubmissionPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <SubmissionDetail key={id} id={id} />;
 }

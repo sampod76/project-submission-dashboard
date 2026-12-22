@@ -87,7 +87,11 @@ export function OwnProfileForm({ profile }: { profile: ProfileFields }) {
         <CardTitle className="text-lg">Personal information</CardTitle>
       </CardHeader>
       <CardContent>
-        <form noValidate aria-label="Update profile" onSubmit={form.handleSubmit(submit)}>
+        <form
+          noValidate
+          aria-label="Update profile"
+          onSubmit={(event) => void form.handleSubmit(submit)(event)}
+        >
           <fieldset disabled={isLoading || isSubmitting} className="min-w-0">
             <div className="grid gap-x-4 sm:grid-cols-2">
               <Field label="First name" error={errors.firstName?.message}>
@@ -176,7 +180,11 @@ export function StudentPasswordForm() {
         <CardTitle className="text-lg">Change password</CardTitle>
       </CardHeader>
       <CardContent>
-        <form noValidate aria-label="Change password" onSubmit={form.handleSubmit(submit)}>
+        <form
+          noValidate
+          aria-label="Change password"
+          onSubmit={(event) => void form.handleSubmit(submit)(event)}
+        >
           <fieldset disabled={isLoading || isSubmitting} className="min-w-0">
             <Field label="Current password" error={errors.currentPassword?.message}>
               <PasswordInput {...register("currentPassword")} autoComplete="current-password" />

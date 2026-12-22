@@ -111,7 +111,11 @@ export default function StaffCreate({ role }: { role: "ADMIN" | "MENTOR" }) {
       />
       <Card className="max-w-3xl rounded-xl">
         <CardContent className="p-5 sm:p-7">
-          <form noValidate aria-label={`Create ${label}`} onSubmit={form.handleSubmit(submit)}>
+          <form
+            noValidate
+            aria-label={`Create ${label}`}
+            onSubmit={(event) => void form.handleSubmit(submit)(event)}
+          >
             <fieldset disabled={busy} className="min-w-0">
               <div className="grid gap-x-4 sm:grid-cols-2">
                 <Field label="First name" error={errors.firstName?.message}>

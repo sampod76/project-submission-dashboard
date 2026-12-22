@@ -99,7 +99,7 @@ function ReviewForm({
     <form
       noValidate
       aria-label={`${decision === "APPROVED" ? "Approve" : "Reject"} submission`}
-      onSubmit={form.handleSubmit(submit)}
+      onSubmit={(event) => void form.handleSubmit(submit)(event)}
     >
       <fieldset disabled={busy} className="min-w-0">
         <input type="hidden" {...form.register("status")} />

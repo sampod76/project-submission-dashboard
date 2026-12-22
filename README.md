@@ -4,11 +4,81 @@ Next.js App Router frontend for Student submissions, Mentor review, and Admin ac
 
 ## Run locally
 
+Use Node.js 22.13 or newer and pnpm 11.5.1 (pinned in `packageManager` and Docker). The existing Docker Node.js 22.18.0 runtime remains compatible, including Sharp 0.34.5.
+
 Use the repository's existing pnpm dependencies. Set `NEXT_PUBLIC_BASE_URL` in `.env.local` to the backend origin, for example `http://localhost:5000`, without `/api/v1`. Then run `pnpm install` and `pnpm dev`. Production validation uses `pnpm build`; `pnpm start` serves the result on port 3000. The backend is a separate application. Development writes generated files to `.next-dev`; production builds and `next start` use `.next`. This keeps production validation from overwriting a running development server’s chunks. Restart a running production server after rebuilding it.
 
 Student, Mentor, and Admin autofill buttons are enabled in both development and production for this assignment. They fill the public demo accounts defined in `src/config/demo-login.ts`; the user still selects Sign In to submit the form.
 
 Docker builds require `NEXT_PUBLIC_BASE_URL` at build time because Next.js embeds it in the browser bundle. The GHCR workflow uses the GitHub Actions repository variable `NEXT_PUBLIC_BASE_URL`, defaulting to `https://api-project-submission.iblossomlearn.org`. For a manual build, run `docker build --build-arg NEXT_PUBLIC_BASE_URL=https://api-project-submission.iblossomlearn.org -t project-submission-dashboard .`. Changing the runtime Compose environment does not update the embedded URL; rebuild the image to change it. Local Compose builds accept this value from the shell or an explicit `--env-file`.
+
+## Next.js 16 migration — 27 October 2026
+
+The npm registry's stable tags were checked before installation. Next.js and `eslint-config-next` are now 16.4.3; React and React DOM are 19.3.1. React types are 19.3.0, Node types are 22.20.5, ESLint is 9.39.5, and TypeScript remains 5.9.3. Day Picker's 8.10.2 patch adds React 19 support without changing the existing calendar API. `react-is` is pinned to 19.3.1 for Recharts. Tailwind 3, Zod 3, date-fns 3, Redux and all other application dependencies retain their existing resolved versions. The unused direct TypeScript ESLint parser was removed; Next's flat config supplies its parser.
+
+All ten detail routes now consume async `params`: Server Components await them and the Student Client Component uses React `use`. The existing browser-only Redux/PersistGate/session tree now loads from a Client Component boundary, since Server Components cannot declare `dynamic({ ssr: false })`. Authentication, API contracts, role guards and cache invalidation remain unchanged. There are no middleware/proxy files, route handlers, Server Actions or server data caches to migrate. The existing smooth-scroll navigation behavior is explicitly preserved.
+
+Next.js 16 also requires an explicit local image pattern for the existing banner's version query. `images.localPatterns` allows that exact banner URL and local images without query strings, preserving both the login image preload and image optimizer requests.
+
+`pnpm lint` and `pnpm lint:fix` use ESLint's CLI and `eslint.config.mjs`. The standard Next/TypeScript rules are enabled; form submit callbacks now access submission refs inside event handlers. Responsive sidebar resets happen before committing the new layout. The global error page retains one documented rule exception for its full-reload recovery link. `pnpm check` checks lint, formatting and types without rewriting files. Docker explicitly runs lint before building because Next.js 16 no longer does so. Turbopack remains the default; no Webpack fallback, React Compiler or Cache Components were enabled.
+
+The test files described by the older verification table below were absent from this checkout: both original commands discovered zero tests. The new suites run four React/UI/resolver checks and eight mocked RTK authentication checks, including all roles, mismatched-role cleanup, concurrent 401 recovery, logout cache isolation and late refresh responses. These are migration checks, not substitutes for testing every backend mutation.
+
+ESLint 9.39.5 is deprecated upstream, but the current React, import and accessibility plugins bundled by Next still exclude ESLint 10 in their declared peers. ESLint 9 is retained so strict peer installation succeeds without overrides. One TanStack Table automatic-memoization advisory remains; React Compiler is disabled. Docker Compose configurations validate, but an image build requires a running Docker daemon. Existing environment files, ports, container networking and production startup are unchanged.
+
+Official migration references: [Next.js 15](https://nextjs.org/docs/app/guides/upgrading/version-15), [Next.js 16](https://nextjs.org/docs/app/guides/upgrading/version-16), [React 19](https://react.dev/blog/2024/04/25/react-19-upgrade-guide). Next's development server generates `AGENTS.md`, pointing future agent work at its bundled version-matched documentation.
+
+Local migration validation: strict frozen-lockfile installation and the 49-package direct peer audit pass; TypeScript, ESLint (zero errors, one advisory), Prettier, `pnpm check`, both test suites (4 + 8), Turbopack production build, `pnpm start` and development startup pass. Both development and production serve `/login`, `/register` and the versioned optimized banner with HTTP 200. Docker Compose files validate when the required build origin is supplied; Docker image execution was unavailable because the daemon was stopped.
+
+Browser checks against the existing local backend covered all three demo-role logins/logout, role dashboards, Student detail and cookie restoration on reload, Student/Mentor denial on Admin routes, signed-out protection, Mentor review dialog rendering, Admin User table/account detail, registration required-field validation and the phone drawer at 390×844 (document width 390). No hydration warnings were observed. Some backend reads initially failed and recovered on retry; matching direct authenticated GETs returned 200. Registration creation, submission/review/account mutations, production origins and production cookie transport were not exercised during this migration.
+
+<details>
+<summary>Migration file inventory</summary>
+
+| File                                           | Change                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| `.dockerignore`                                | Exclude development build output from container contexts.                       |
+| `.eslintrc.json`                               | Removed; replaced by flat ESLint configuration.                                 |
+| `.gitignore`                                   | Track the new regression tests.                                                 |
+| `.prettierignore`                              | Ignore development build output.                                                |
+| `AGENTS.md`                                    | Generated by Next.js with its version-matched documentation pointer.            |
+| `Dockerfile`                                   | Align pnpm with the manifest; preserve lint as a production build gate.         |
+| `README.md`                                    | Document migration, validation, file inventory and limitations.                 |
+| `eslint.config.mjs`                            | Enable Next core web vitals, TypeScript and Prettier flat configs.              |
+| `next.config.mjs`                              | Remove obsolete lint config and explicitly allow the versioned local banner.    |
+| `package.json`                                 | Pin framework/tooling versions, runtime and pnpm; replace lint/check scripts.   |
+| `pnpm-lock.yaml`                               | Regenerate compatible dependency resolution.                                    |
+| `pnpm-workspace.yaml`                          | Enforce strict dependency peers.                                                |
+| `src/app/(auth)/register/page.tsx`             | Keep submission refs inside form event handlers.                                |
+| `src/app/(auth)/signin/page.tsx`               | Keep submission refs inside form event handlers.                                |
+| `src/app/admin/admins/[id]/page.tsx`           | Consume asynchronous route params.                                              |
+| `src/app/admin/audit-logs/[id]/page.tsx`       | Consume asynchronous route params.                                              |
+| `src/app/admin/mentors/[id]/page.tsx`          | Consume asynchronous route params.                                              |
+| `src/app/admin/students/[id]/page.tsx`         | Consume asynchronous route params.                                              |
+| `src/app/admin/submissions/[id]/page.tsx`      | Consume asynchronous route params.                                              |
+| `src/app/admin/users/[id]/page.tsx`            | Consume asynchronous route params.                                              |
+| `src/app/global-error.tsx`                     | Document the full-reload recovery link exception.                               |
+| `src/app/layout.tsx`                           | Use the client provider boundary and preserve navigation scroll behavior.       |
+| `src/app/mentor/audit-logs/[id]/page.tsx`      | Consume asynchronous route params.                                              |
+| `src/app/mentor/students/[id]/page.tsx`        | Consume asynchronous route params.                                              |
+| `src/app/mentor/submissions/[id]/page.tsx`     | Consume asynchronous route params.                                              |
+| `src/app/student/submissions/[id]/page.tsx`    | Consume asynchronous route params.                                              |
+| `src/components/admin/admin-detail.tsx`        | Keep submission refs inside form event handlers.                                |
+| `src/components/admin/staff-create.tsx`        | Keep submission refs inside form event handlers.                                |
+| `src/components/mentor/student-account.tsx`    | Keep submission refs inside form event handlers.                                |
+| `src/components/mentor/submission-detail.tsx`  | Keep submission refs inside form event handlers.                                |
+| `src/components/shared/dashboard-layout.tsx`   | Reset responsive/navigation state before committing a changed layout.           |
+| `src/components/student/profile-forms.tsx`     | Keep submission refs inside form event handlers.                                |
+| `src/components/student/submission-form.tsx`   | Keep submission refs inside form event handlers.                                |
+| `src/provider/persisted-redux-provider.tsx`    | Existing Redux/PersistGate/session implementation, moved without logic changes. |
+| `src/provider/redux-provider.tsx`              | Client-only dynamic import boundary.                                            |
+| `src/redux/api/__tests__/auth-session.test.ts` | Eight mocked RTK/session regression checks.                                     |
+| `src/types/student.types.ts`                   | Fix the single pre-existing formatting failure.                                 |
+| `tailwind.config.ts`                           | Use an ES module plugin import; retain Tailwind 3 styling.                      |
+| `tests/react-compatibility.test.tsx`           | Four React 19, Radix, Day Picker and Zod-resolver checks.                       |
+| `tsconfig.json`                                | Use the React automatic JSX runtime and include current generated route types.  |
+
+</details>
 
 ## A. Completed Admin features
 

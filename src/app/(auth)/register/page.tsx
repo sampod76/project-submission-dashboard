@@ -79,7 +79,11 @@ export default function RegisterPage() {
       title="Create Student account"
       description="Submit projects and track your progress."
     >
-      <form noValidate aria-label="Student Registration" onSubmit={form.handleSubmit(submit)}>
+      <form
+        noValidate
+        aria-label="Student Registration"
+        onSubmit={(event) => void form.handleSubmit(submit)(event)}
+      >
         <fieldset disabled={busy} className="min-w-0 space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <Field label="First name" error={errors.firstName?.message} className="mb-0">

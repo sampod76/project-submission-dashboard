@@ -132,14 +132,16 @@ function AccountEditor({
           <form
             noValidate
             aria-label={`Edit ${label} account`}
-            onSubmit={form.handleSubmit((next) => {
-              if (pending.current || blocked) return;
-              const body = accountUpdateBody(next, account, actor?.role);
-              if (!Object.keys(body).length) return;
-              setValues(next);
-              setError(undefined);
-              setConfirm("update");
-            })}
+            onSubmit={(event) => {
+              void form.handleSubmit((next) => {
+                if (pending.current || blocked) return;
+                const body = accountUpdateBody(next, account, actor?.role);
+                if (!Object.keys(body).length) return;
+                setValues(next);
+                setError(undefined);
+                setConfirm("update");
+              })(event);
+            }}
           >
             <fieldset disabled={busy || blocked} className="min-w-0">
               <Field label="Account email" error={form.formState.errors.email?.message}>

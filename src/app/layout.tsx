@@ -4,7 +4,7 @@ import ImagePreloads from "@/components/shared/image-preloads";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "sonner";
 import { Metadata } from "next";
-import dynamic from "next/dynamic";
+import ReduxProvider from "@/provider/redux-provider";
 import "../styles/globals.css";
 
 export const metadata: Metadata = {
@@ -13,17 +13,13 @@ export const metadata: Metadata = {
     "Project submission and management dashboard for administrators, mentors, and students.",
 };
 
-const ReduxProvider = dynamic(() => import("@/provider/redux-provider"), {
-  ssr: false,
-});
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <ImagePreloads />
       </head>

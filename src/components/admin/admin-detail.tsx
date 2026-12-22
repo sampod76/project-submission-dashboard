@@ -100,7 +100,11 @@ function ProfileEditor({ profile }: { profile: AdminProfile }) {
     <>
       <Card className="max-w-3xl rounded-xl">
         <CardContent className="p-5 sm:p-7">
-          <form noValidate aria-label="Edit Admin profile" onSubmit={form.handleSubmit(save)}>
+          <form
+            noValidate
+            aria-label="Edit Admin profile"
+            onSubmit={(event) => void form.handleSubmit(save)(event)}
+          >
             <fieldset disabled={busy} className="min-w-0">
               <div className="grid gap-x-4 sm:grid-cols-2">
                 <Field label="First name" error={form.formState.errors.firstName?.message}>

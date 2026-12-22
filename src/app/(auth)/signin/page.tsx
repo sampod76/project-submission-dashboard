@@ -132,7 +132,7 @@ export default function LoginPage() {
       <div id="login-panel" role="tabpanel" aria-labelledby={`login-tab-${selectedRole}`}>
         <form
           noValidate
-          onSubmit={form.handleSubmit(handleLogin)}
+          onSubmit={(event) => void form.handleSubmit(handleLogin)(event)}
           className="w-full"
           aria-label={`${roleLabel} Sign In`}
         >

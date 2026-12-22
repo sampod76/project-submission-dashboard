@@ -7,7 +7,7 @@ ENV NODE_ENV=development \
 WORKDIR /app
 
 
-RUN corepack enable && corepack prepare pnpm@10.19.0 --activate \
+RUN corepack enable && corepack prepare pnpm@11.5.1 --activate \
     && mkdir -p "$PNPM_HOME" "$PNPM_STORE_DIR"
 
 
@@ -27,7 +27,7 @@ ENV NODE_ENV=production \
 WORKDIR /app
 
 
-RUN corepack enable && corepack prepare pnpm@10.19.0 --activate \
+RUN corepack enable && corepack prepare pnpm@11.5.1 --activate \
     && mkdir -p "$PNPM_HOME" "$PNPM_STORE_DIR"
 
 COPY --from=deps /pnpm-store /pnpm-store
@@ -42,7 +42,8 @@ COPY . .
 ARG NEXT_PUBLIC_BASE_URL
 ENV NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL}
 
-RUN pnpm build
+# Next.js 16 no longer runs ESLint as part of next build.
+RUN pnpm lint && pnpm build
 
 FROM node:22.18.0-slim AS runner
 ENV NODE_ENV=production \

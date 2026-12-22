@@ -6,7 +6,7 @@ import { useMobile } from "@/hooks/use-mobile";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 
 export default function DashLayout({
@@ -26,17 +26,12 @@ export default function DashLayout({
   const isMobile = useMobile();
   const pathname = usePathname();
 
-  useEffect(() => {
-    if (isMobile) {
-      setCollapsed(true);
-    } else {
-      setCollapsed(false);
-    }
-  }, [isMobile]);
-
-  useEffect(() => {
+  const [previousLocation, setPreviousLocation] = useState({ isMobile, pathname });
+  if (previousLocation.isMobile !== isMobile || previousLocation.pathname !== pathname) {
+    setPreviousLocation({ isMobile, pathname });
+    if (previousLocation.isMobile !== isMobile) setCollapsed(isMobile);
     setMobileOpen(false);
-  }, [isMobile, pathname]);
+  }
 
   return (
     <div className="dashboard-layout" style={{ minHeight: "100vh", overflowX: "clip" }}>
